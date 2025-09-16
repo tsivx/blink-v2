@@ -1,10 +1,26 @@
 <script setup lang="ts">
+import type { SelectMenuItem } from '@nuxt/ui';
+
 const { profiles, isLoading } = defineProps<{profiles: Profile[], isLoading: boolean}>();
 const currentProfile = defineModel<Profile>();
 
-const items = computed(() => {
-    return profiles.map((profile) => ({ label: profile.name, value: profile }));
-});
+const items = computed((): SelectMenuItem[] => {
+    const selectMenuItems = profiles.map((p) => ({ label: p.name, value: p }));
+
+    return [
+        { type: 'label', label: 'группы' },
+        ...selectMenuItems.filter((p) => p.value.type === 'group'),
+        { type: 'separator' },
+
+        { type: 'label', label: 'преподаватели' },
+        ...selectMenuItems.filter((p) => p.value.type === 'teacher'),
+        { type: 'separator' },
+
+        { type: 'label', label: 'аудитории' },
+        ...selectMenuItems.filter((p) => p.value.type === 'auditory'),
+        { type: 'separator' },
+    ]
+})
 </script>
 
 <template>
@@ -16,11 +32,11 @@ const items = computed(() => {
             value-key="value"
             size="lg"
             :loading="isLoading"
-            placeholder="Поиск по группам, преподавателям, аудиториям..."
+            placeholder="поиск по группам, преподавателям, аудиториям..."
             :items="items"
 
             :search-input="{
-                placeholder: 'Например, Раемгулова или ТЭ-1-22...',
+                placeholder: 'например, Раемгулова или ТЭ-1-22...',
                 icon: 'i-lucide-search'
             }"        
         />

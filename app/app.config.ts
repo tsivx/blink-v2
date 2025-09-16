@@ -5,4 +5,7 @@ export default defineAppConfig({
       neutral: "neutral",
     },
   },
+  api: {
+    host: 'https://raw.githubusercontent.com/tsivx/blink-storage/refs/heads/main',
+  }
 });

@@ -3,24 +3,10 @@ const state = useState<State>('app');
 
 const currentWeekday = ref<number>(0);
 const currentProfile = ref<Profile>();
-
-const links = [
-    {
-        title: 'Поддержать проект',
-        description: 'было бы ахуенно',
-        icon: 'i-lucide-heart',
-        href: '/h',
-    },
-    {
-        title: 'upload new state',
-        icon: 'i-lucide-calendar',
-        href: '/upload',
-    },
-]
 </script>
 
 <template>
-    <div class="flex flex-col gap-2">
+    <div v-if="state" class="flex flex-col gap-2">
         <ProfileSelectMenu :profiles="state.profiles" :is-loading="false" v-model="currentProfile" />
 
         <div v-if="currentProfile" class="flex flex-col gap-2">
@@ -31,7 +17,7 @@ const links = [
         </div>
 
         <div v-else class="flex flex-col gap-2">
-            <LinkCard v-for="item in links" :item="item" />
+            <LinkCard v-for="link in state.links" :link="link" />
         </div>
     </div>
 </template>

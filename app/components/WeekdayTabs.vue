@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import dayjs from 'dayjs';
+import type { TabsItem } from '@nuxt/ui';
 
 interface WeekdayTabItem {
     weekday: number,
@@ -17,9 +17,9 @@ interface WeekdayTabsProps {
 const props = defineProps<WeekdayTabsProps>()
 const currentIdx = defineModel<number>();
 
-const items = computed(() => {
-  const start = dayjs(props.dateStart);
-  const end = dayjs(props.dateEnd);
+const items = computed((): TabsItem[] => {
+  const start = djs(props.dateStart);
+  const end = djs(props.dateEnd);
 
   const days: WeekdayTabItem[] = [];
 

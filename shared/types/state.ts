@@ -33,6 +33,13 @@ export interface Profile {
     },
 }
 
+export interface AppLink {
+    title: string,
+    description?: string,
+    icon: string,
+    href: string
+}
+
 export interface State {
     week: {
         number: number,
@@ -42,4 +49,5 @@ export interface State {
 
     lessons: Lesson[],
     profiles: Profile[],
+    links: AppLink[],
 }

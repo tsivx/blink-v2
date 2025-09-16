@@ -1,39 +1,25 @@
-import dayjs from 'dayjs';
-import customParseFormat from 'dayjs/plugin/customParseFormat';
-
-dayjs.extend(customParseFormat);
-
-let latestState = {};
-
-const dateToISO = (date: string): string => {
-    return dayjs(date, 'D-MM-YYYY').format();
-};
+interface UpdateStateRequest {
+    state: State,
+    timetableList: ATimetableList,
+}
 
 export default defineEventHandler(async (event) => {
-    if (event.method === 'GET') {
-        return latestState;
-    }
+    const body: UpdateStateRequest = await readBody(event);
     
-    const body: ATimetableList = await readBody(event);
-    const newState: State = {
-        week: {number: 0, dateStart: '', dateEnd: ''},
-        profiles: [],
-        lessons: [],
-    };
+    body.state.lessons = [];
 
-
-    for (const timetableInstance of body) {
+    for (const timetableInstance of body.timetableList) {
         for (const timetable of timetableInstance.timetable) {
             console.log(timetable.date_end);
-            newState.week = {
+            body.state.week = {
                 number: timetable.week_number,
                 dateStart: dateToISO(timetable.date_start),
                 dateEnd: dateToISO(timetable.date_end),
             };
 
             for (const group of timetable.groups) {
-                if (!newState.profiles.find(p => p.name === group.group_name)) {
-                    newState.profiles.push({
+                if (!body.state.profiles.find(p => p.name === group.group_name)) {
+                    body.state.profiles.push({
                         type: 'group',
                         name: group.group_name,
                         meta: { course: group.course },
@@ -45,8 +31,8 @@ export default defineEventHandler(async (event) => {
 
                     for (const lesson of day.lessons) {
                         for (const teacher of lesson.teachers) {
-                            if (!newState.profiles.find(p => p.name === teacher.teacher_name)) {
-                                newState.profiles.push({
+                            if (!body.state.profiles.find(p => p.name === teacher.teacher_name)) {
+                                body.state.profiles.push({
                                     type: 'teacher',
                                     name: teacher.teacher_name,
                                     meta: {},
@@ -55,8 +41,8 @@ export default defineEventHandler(async (event) => {
                         }
 
                         for (const auditory of lesson.auditories) {
-                            if (!newState.profiles.find(p => p.name === auditory.auditory_name)) {
-                                newState.profiles.push({
+                            if (!body.state.profiles.find(p => p.name === auditory.auditory_name)) {
+                                body.state.profiles.push({
                                     type: 'auditory',
                                     name: auditory.auditory_name,
                                     meta: {},
@@ -64,9 +50,9 @@ export default defineEventHandler(async (event) => {
                             }
                         }
 
-                        newState.lessons.push({
+                        body.state.lessons.push({
                             date: dateToISO(lesson.date),
-                            week: newState.week.number,
+                            week: body.state.week.number,
                             weekday: day.weekday,
                             subject: lesson.subject,
                             subgroup: lesson.subgroup,
@@ -83,6 +69,5 @@ export default defineEventHandler(async (event) => {
         }
     }
 
-    latestState = newState;
-    return newState;
+    return body.state;
 });
