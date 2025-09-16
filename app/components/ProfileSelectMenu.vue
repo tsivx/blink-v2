@@ -30,7 +30,7 @@ const items = computed((): SelectMenuItem[] => {
             variant="soft"
             v-model="currentProfile"
             value-key="value"
-            size="lg"
+            size="xl"
             :loading="isLoading"
             placeholder="поиск по группам, преподавателям, аудиториям..."
             :items="items"
